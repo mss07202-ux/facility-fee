@@ -147,9 +147,6 @@ padding:2px 9px;background:var(--chip);color:var(--sub);border:1px solid var(--l
 /* config */
 .config-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px}
 .config-head h3{margin:0;font-size:1.02rem}
-.quick{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.quick>.qlbl{font-size:.85rem;color:var(--sub);font-weight:700}
-.quick button{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);font-weight:700}
 .cfg{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--card)}
 .cfg>.cfg-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cfg-top>.cfg-name{font-weight:800;font-size:1.02rem;margin-right:auto}
@@ -266,7 +263,7 @@ section.card{padding:14px}
 }
 @media print{
 body{background:#fff}
-.bottombar,.cal-head>.navbtn,.maint,.copybtn,.quick,.cfg-top>.remove{display:none!important}
+.bottombar,.cal-head>.navbtn,.maint,.copybtn,.cfg-top>.remove{display:none!important}
 .layout{grid-template-columns:1fr}
 .result{position:static;max-height:none;overflow:visible}
 section.card{box-shadow:none;break-inside:avoid}
@@ -341,20 +338,11 @@ section.card{box-shadow:none;break-inside:avoid}
 <!-- 3 施設 -->
 <section class="card" aria-labelledby="h-fac">
 <h2 class="step" id="h-fac"><span class="num">3</span>使用施設を選ぶ</h2>
-<p class="hint">使う施設を押して選択してください。大ホール・小ホール・創作活動室・メセナホールは区分を1つだけ選べます。美術ギャラリーの全室利用を選ぶと、展示室1・2・3の個別選択は外れます。展示室1・2・3を個別にすべて全室で選んだ場合も全室利用として扱い、料金の目安ではまとめて表示します。展示室3は1か所で、全室（附属展示室含む）／全室（附属展示室除く）／半室A／半室B（附属展示室含む）／半室B（附属展示室除く）／半室C を切り替えられます（選択すると美術ギャラリー欄の下に設定が表示されます。半室A・Cでは附属展示室は使用できません）。金額は選択日の基本料金の目安です。</p>
+<p class="hint">使う施設を押して選択してください。大ホール・小ホール・創作活動室・メセナホールは区分を1つだけ選べます。時間帯（午前・午後・夜間など）は施設ごとに変更できます。施設を追加したときは、すでに選択している一番上の施設（大ホールなど）で選んでいる区分と同じ値で始まります（連続利用の開始区分・終了区分も同様です）。その後は施設ごとに自由に変更できます。美術ギャラリーと施設前広場は別に設定します。美術ギャラリーの全室利用を選ぶと、展示室1・2・3の個別選択は外れます。展示室1・2・3を個別にすべて全室で選んだ場合も全室利用として扱い、料金の目安ではまとめて表示します。展示室3は1か所で、全室（附属展示室含む）／全室（附属展示室除く）／半室A／半室B（附属展示室含む）／半室B（附属展示室除く）／半室C を切り替えられます（選択すると美術ギャラリー欄の下に設定が表示されます。半室A・Cでは附属展示室は使用できません）。金額は選択日の基本料金の目安です。</p>
 <div id="facGroups"></div>
 
 <div class="config-head">
 <h3>選択中の施設の設定</h3>
-<div class="quick">
-<span class="qlbl">時間帯を一括：</span>
-<button type="button" data-quick="am">午前</button>
-<button type="button" data-quick="pm">午後</button>
-<button type="button" data-quick="night">夜間</button>
-<button type="button" data-quick="ampm">午前・午後</button>
-<button type="button" data-quick="pmnight">午後・夜間</button>
-<button type="button" data-quick="all">全日</button>
-</div>
 </div>
 <div id="configList"></div>
 </section>
@@ -364,7 +352,7 @@ section.card{box-shadow:none;break-inside:avoid}
 <summary>管理用（料金表メンテナンス・職員用オプション）</summary>
 <div class="cond" style="margin-top:14px;border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px">
 <span class="lbl" id="lblEarly">職員用オプション：早朝入り（部屋ごとに選択）</span>
-<p class="note" style="margin:0 0 8px">早朝入りにする部屋を選んでください。ホールは超過料金（8:30入り＝30分分／8:00入り＝1時間分）がかかります。ホール利用時は、美術ギャラリー以外の他室は8:00から加算なしで使用できます。ホールを使わず他室だけ早朝入りにする場合は、その室の超過料金がかかります。</p>
+<p class="note" style="margin:0 0 8px">早朝入りにする部屋を選んでください。美術ギャラリーと施設前広場は早朝利用できないため、選択肢を表示しません。ホールは超過料金（8:30入り＝30分分／8:00入り＝1時間分）がかかります。ホール利用時は、美術ギャラリー・施設前広場以外の他室は8:00から加算なしで使用できます。ホールを使わず他室だけ早朝入りにする場合は、その室の超過料金がかかります。</p>
 <div id="earlyList"></div>
 <div id="earlyInfo"></div>
 </div>
@@ -844,10 +832,16 @@ return holidayType? period.holiday: period.weekday;
 }
 function selectedIds(){ return Object.keys(state.selected);}
 function hasHall(){ return selectedIds().some(function(id){ return!!prices.halls[id];});}
-// 早朝入りの対象は部屋のみ（美術ギャラリー・施設前広場は対象外）
+// 早朝入りの対象は部屋のみ。美術ギャラリー・施設前広場は早朝利用できないため、
+// 選択肢を出さず、料金計算にも早朝入りを反映しない。
 function earlyEligible(id){
 var f = facilityOf(id);
 return!!f && f.kind!=="gallery" && f.kind!=="plaza";
+}
+function normalizeEarly(){
+selectedIds().forEach(function(id){
+if (!earlyEligible(id)) state.selected[id].early = 0;
+});
 }
 function earlyLabel(units){ return units===1? "8:30入り": units===2? "8:00入り": "なし";}
 function earlyRooms(){
@@ -862,6 +856,26 @@ if (g.key==="plaza") { if (state.selected.plaza) order.push("plaza"); return;}
 Object.keys(prices[g.key]).forEach(function(id){ if (state.selected[id]) order.push(id);});
 });
 return order;
+}
+
+/* 時間帯区分は施設ごとに変更できる（美術ギャラリー・施設前広場は別設定）。
+ただし初期値だけは、すでに選択している一番上の施設（大ホールなど）で
+選んでいる区分に合わせる。追加した後は施設ごとに自由に変更でき、
+一番上の施設を変更しても他の施設には連動しない。 */
+function hasTimeSlots(id){
+var f = facilityOf(id);
+return!!f && f.kind!=="gallery" && f.kind!=="plaza";
+}
+// 一番上＝表示順（本館ホール→本館諸室→別館）で最初の、時間帯を持つ施設
+function primarySlotCfg(){
+var ids = orderedSelectedIds().filter(hasTimeSlots);
+return ids.length? state.selected[ids[0]]: null;
+}
+function inheritSlotsFrom(cfg, sourceCfg){
+cfg.slots = { am:sourceCfg.slots.am, pm:sourceCfg.slots.pm, night:sourceCfg.slots.night};
+cfg.startSlot = sourceCfg.startSlot; // 連続利用の初日の開始区分も合わせる
+cfg.endSlot = sourceCfg.endSlot; // 連続利用の最終日の終了区分も合わせる
+return cfg;
 }
 
 function calculate(){
@@ -893,6 +907,7 @@ order.splice(combinedIdx, 0, combinedGallId);
 if (!order.length) warnings.push("使用施設が選択されていません。");
 
 var anyAdmissionTarget = false;
+var invalidIds = {};
 
 order.forEach(function(id){
 var f = facilityOf(id);
@@ -985,10 +1000,15 @@ overFee = fees[4];
 baseSum += base;
 if (state.cityOut) citySum += base*0.5;
 // 入場料加算は本番日だけ、物品販売加算は物販する日だけにかかる（互いに別の日を選べる）
-var isAdmDay = cfg.admDays[dayIdx] !== false;
-var isMerchDay = cfg.merchDays[dayIdx] !== false;
+// 日の選択は連続利用のときだけ。1日だけの利用ではその日にかかるものとして計算する
+// （連続利用で外した日が残っていても、1日に戻したときに加算が消えたままにならないように）。
+var isAdmDay = dates.length<=1 || cfg.admDays[dayIdx] !== false;
+var isMerchDay = dates.length<=1 || cfg.merchDays[dayIdx] !== false;
 if (cfg.merch &&!isPlaza) { if (isMerchDay) merchSum += weekdayBase;}
-else if (ADMISSION_ELIGIBLE[id] && cfg.admTarget && rate>0 && isAdmDay) { admSum += weekdayBase*rate; anyAdmissionTarget = true;}
+else if (ADMISSION_ELIGIBLE[id] && cfg.admTarget && rate>0 && isAdmDay) {
+admSum += weekdayBase*rate;
+if (!invalid) anyAdmissionTarget = true;
+}
 overSum += cfg.over * overFee;
 if (dayIdx===0 && earlyEligible(id) && cfg.early>0 && daySlots.am) {
 // ホールは超過料金。ホール利用時の他室は8:00から加算なし。
@@ -1072,7 +1092,7 @@ warnings.push("施設前広場の減免は、ホールの使用区分と重な�
 }
 }
 
-if (invalid) warnings.push(invalid);
+if (invalid) { warnings.push(invalid); invalidIds[id] = true;}
 else total += subtotal;
 rooms.push({ id:id, name:displayName, meta:meta, lines:lines, subtotal:subtotal, invalid:invalid});
 });
@@ -1084,11 +1104,45 @@ if (earlyNoAm.length) {
 warnings.push("早朝入りは初日が午前（または全日）から始まる部屋にのみ反映しています。初日の開始が午前でないため反映していない部屋："
 + earlyNoAm.map(function(id){ return facilityOf(id).data.name;}).join("、") + "。");
 }
+// 「物品販売等をする」がオンなのに物販する日が1日もない／
+// 「入場料加算の対象」なのに本番日が1日もない場合は、加算がかからないことを知らせる
+var admNoDayIds = [];
+if (dates.length>1) {
+order.forEach(function(id){
+var cfg2 = state.selected[id];
+if (!cfg2 || invalidIds[id]) return;
+var f2 = facilityOf(id);
+if (!f2 || f2.kind==="gallery" || f2.kind==="plaza") return;
+function anyDaySelected(daysArr){
+return dates.some(function(d,i){ return daysArr[i]!==false;});
+}
+if (cfg2.merch &&!anyDaySelected(cfg2.merchDays)) {
+warnings.push(f2.data.name+"は「物品販売等をする」がオンですが、物販する日が1日も選ばれていないため、物品販売加算がかかっていません。物販する日を選んでください。");
+} else if (ADMISSION_ELIGIBLE[id] && cfg2.admTarget && rate>0 &&!anyDaySelected(cfg2.admDays)) {
+admNoDayIds.push(id);
+warnings.push(f2.data.name+"は「入場料加算の対象」ですが、本番日が1日も選ばれていないため、入場料加算がかかっていません。本番日を選んでください。");
+}
+});
+}
 if (rate>0 && order.length &&!anyAdmissionTarget) {
-var anyEligible = order.some(function(id){ return!!ADMISSION_ELIGIBLE[id];});
-warnings.push(anyEligible
-? "入場料加算がかかっていません（対象施設で「入場料加算の対象」が外れているか、物品販売をする施設になっているか、本番日が選ばれていません）。"
-: "入場料加算の対象施設（本館ホール）が選択されていないため、入場料加算はかかっていません（別館・美術ギャラリー・施設前広場には入場料加算はありません）。");
+var eligibleIds = order.filter(function(id){
+return!!ADMISSION_ELIGIBLE[id] && state.selected[id] &&!invalidIds[id];
+});
+if (!eligibleIds.length) {
+var anyEligibleSelected = order.some(function(id){ return!!ADMISSION_ELIGIBLE[id];});
+if (!anyEligibleSelected) {
+warnings.push("入場料加算の対象施設（本館ホール）が選択されていないため、入場料加算はかかっていません（別館・美術ギャラリー・施設前広場には入場料加算はありません）。");
+}
+} else {
+// 物品販売をする施設は入場料加算なしが正しいため、その施設については警告しない。
+// 本番日が選ばれていない施設は上の個別警告で伝えているため、重ねて警告しない。
+var unexplainedIds = eligibleIds.filter(function(id){
+return!state.selected[id].merch && admNoDayIds.indexOf(id)<0;
+});
+if (unexplainedIds.length) {
+warnings.push("入場料加算がかかっていません（対象施設で「入場料加算の対象」が外れています）。");
+}
+}
 }
 if (state.selected.plaza && state.plazaIntegrated &&!hasHall()) {
 warnings.push("施設前広場の減免は、ホールと一体的に使用する場合のみ適用されます（ホールが選択されていません）。");
@@ -1240,6 +1294,8 @@ state.selected.g3out = defaultConfig("g3out");
 update(); return;
 }
 if (state.selected[id]) { delete state.selected[id]; update(); return;}
+// 追加する施設の初期値は、すでに選択している一番上の施設の区分に合わせる
+var sourceCfg = primarySlotCfg();
 var f = facilityOf(id);
 var preservedCfg = null;
 if (f.kind==="gallery") {
@@ -1254,13 +1310,20 @@ delete state.selected[other];
 } else if (isGalleryAll(id) || isGalleryAll(other)) delete state.selected[other];
 });
 } else if (f.data.variant) {
-// 同じ区分グループの他施設を外す
+// 同じ区分グループの他施設を外す（席種・全室/分割の切替では区分などの設定を引き継ぐ）
 selectedIds().forEach(function(other){
 var of = facilityOf(other);
-if (of && of.data.variant === f.data.variant) delete state.selected[other];
+if (of && of.data.variant === f.data.variant) {
+preservedCfg = state.selected[other];
+delete state.selected[other];
+}
 });
 }
 state.selected[id] = preservedCfg || defaultConfig(id);
+if (!preservedCfg && sourceCfg && hasTimeSlots(id)) {
+// 初期値だけ一番上の施設に合わせる。以後はこの施設だけで変更できる。
+inheritSlotsFrom(state.selected[id], sourceCfg);
+}
 update();
 }
 
@@ -1306,7 +1369,8 @@ html += '<div class="row"><span class="rlbl">区分</span>'
 + '<button type="button" class="slotbtn" data-size="'+id+':half" data-fkey="size-'+id+'-half" aria-pressed="'+(cfg.size==="half")+'">半室<span class="st">7日 '+yen(f.data.half)+'</span></button>'
 + '</div>';
 } else if (state.days > 1) {
-// 連続利用：初日の開始区分と最終日の終了区分だけを選ぶ。間の日は全日で、区分は途切れない。
+// 連続利用：施設ごとに初日の開始区分と最終日の終了区分を選ぶ。間の日は全日
+// （施設前広場は午前＋午後）で、区分は途切れない。
 var isPlazaCfg = f.kind === "plaza";
 var slotKeys = isPlazaCfg? ["am","pm"]: SLOT_ORDER;
 var slotTimes = isPlazaCfg? {am:"9:00〜13:00",pm:"13:00〜17:00"}
@@ -1328,25 +1392,44 @@ html += '<p class="slot-note">連続利用のため区分は途切れません�
 + (isPlazaCfg? "午後": "夜間") + 'まで、'
 + (state.days>2? "間の日は"+(isPlazaCfg?"午前＋午後":"全日")+"、": "")
 + '最終日は午前から終了区分までです（'+esc(daySlotsSummary(cfg, datesCfg, isPlazaCfg))+'）。</p>';
-} else if (f.kind === "plaza") {
-html += '<div class="row"><span class="rlbl">時間帯</span>'
-+ '<button type="button" class="slotbtn" data-slot="'+id+':am" data-fkey="slot-'+id+'-am" aria-pressed="'+cfg.slots.am+'">午前<span class="st">9:00〜13:00</span></button>'
-+ '<button type="button" class="slotbtn" data-slot="'+id+':pm" data-fkey="slot-'+id+'-pm" aria-pressed="'+cfg.slots.pm+'">午後<span class="st">13:00〜17:00</span></button>'
-+ '</div>';
 } else {
-html += '<div class="row"><span class="rlbl">時間帯</span>'
-+ '<button type="button" class="slotbtn" data-slot="'+id+':am" data-fkey="slot-'+id+'-am" aria-pressed="'+cfg.slots.am+'"'+slotDisabledAttr(cfg.slots,"am")+'>午前<span class="st">9:00〜12:00</span></button>'
-+ '<button type="button" class="slotbtn" data-slot="'+id+':pm" data-fkey="slot-'+id+'-pm" aria-pressed="'+cfg.slots.pm+'"'+slotDisabledAttr(cfg.slots,"pm")+'>午後<span class="st">13:00〜17:00</span></button>'
-+ '<button type="button" class="slotbtn" data-slot="'+id+':night" data-fkey="slot-'+id+'-night" aria-pressed="'+cfg.slots.night+'"'+slotDisabledAttr(cfg.slots,"night")+'>夜間<span class="st">18:00〜22:00</span></button>'
-+ '<span class="note">3つ全部で「全日」料金になります</span></div>';
-html += '<p class="slot-note">※離れた区分は選択できません</p>';
+// 1日利用：施設ごとに午前・午後・夜間（施設前広場は午前・午後）を選ぶ。
+// 離れた区分（午前＋夜間）は選択できない。
+var isPlaza1 = f.kind === "plaza";
+var slotKeys1 = isPlaza1? ["am","pm"]: SLOT_ORDER;
+var slotTimes1 = isPlaza1? {am:"9:00〜13:00",pm:"13:00〜17:00"}
+: {am:"9:00〜12:00",pm:"13:00〜17:00",night:"18:00〜22:00"};
+html += '<div class="row" role="group" aria-label="'+esc(f.data.name)+'の時間帯"><span class="rlbl">時間帯</span>'
++ slotKeys1.map(function(k){
+return '<button type="button" class="slotbtn" data-slot="'+id+":"+k+'" data-fkey="slot-'+id+"-"+k
++ '" aria-pressed="'+cfg.slots[k]+'"'+slotDisabledAttr(cfg.slots, k)+'>'+SLOT_NAMES[k]
++ '<span class="st">'+slotTimes1[k]+"</span></button>";
+}).join("")
++ '</div>';
+if (!isPlaza1) {
+// 一括ボタン（午前・午後／午後・夜間／全日）も施設ごとに置く
+var presets1 = [
+["ampm","午前・午後","9:00〜17:00",[true,true,false]],
+["pmnight","午後・夜間","13:00〜22:00",[false,true,true]],
+["all","全日","9:00〜22:00",[true,true,true]]
+];
+html += '<div class="row" role="group" aria-label="'+esc(f.data.name)+'の時間帯（一括）"><span class="rlbl">まとめて</span>'
++ presets1.map(function(pr){
+var pressed = cfg.slots.am===pr[3][0] && cfg.slots.pm===pr[3][1] && cfg.slots.night===pr[3][2];
+return '<button type="button" class="slotbtn" data-slot-preset="'+id+":"+pr[0]
++ '" data-fkey="preset-'+id+"-"+pr[0]+'" aria-pressed="'+pressed+'">'
++ pr[1]+'<span class="st">'+pr[2]+"</span></button>";
+}).join("")
++ '</div>';
+}
 }
 // 美術ギャラリーと施設前広場には入場料加算も物品販売加算もないため、加算の行自体を表示しない
 if (f.kind !== "gallery" && f.kind !== "plaza") {
 html += '<div class="row"><span class="rlbl">加算</span>'
 + '<button type="button" class="toggle" data-merch="'+id+'" data-fkey="merch-'+id+'" aria-pressed="'+cfg.merch+'">物品販売等をする</button>';
-// 入場料加算の概念がない施設には切替ボタン自体を表示しない
-if (ADMISSION_ELIGIBLE[id]) {
+// 入場料加算の概念がない施設には切替ボタン自体を表示しない。
+// 入場料の最高額が2,000円以下（加算なし）のときも表示しない（2,001円以上のときだけ表示）。
+if (ADMISSION_ELIGIBLE[id] && admissionRate()>0) {
 html += '<button type="button" class="toggle" data-adm="'+id+'" data-fkey="adm-'+id+'" aria-pressed="'+(cfg.admTarget &&!cfg.merch)+'"'
 + (cfg.merch? " disabled": "") + '>入場料加算の対象</button>'
 + (cfg.merch? '<span class="note">物品販売時は入場料加算なし</span>': '');
@@ -1365,7 +1448,7 @@ return '<button type="button" class="toggle" '+attr+'="'+id+":"+i+'" data-fkey="
 + '<span class="note">'+note+'</span></div>';
 }
 // 入場料加算は本番日、物品販売加算は物販する日（別々に選択する）
-if (ADMISSION_ELIGIBLE[id] &&!cfg.merch && state.admissionFee > 0) {
+if (ADMISSION_ELIGIBLE[id] &&!cfg.merch && admissionRate()>0) {
 html += dayToggleRow("本番日", "data-adm-day", "admday", cfg.admDays,
 "入場料加算は本番日だけにかかります。仕込み・リハーサルの日は外してください");
 }
@@ -1401,6 +1484,15 @@ var p = v.split(":"); var cfg = state.selected[p[0]];
 if (slotToggleDisabled(cfg.slots, p[1])) return; // 離れた区分にはならない
 cfg.slots[p[1]] =!cfg.slots[p[1]];
 syncSpanFromSlots(cfg);
+update();
+});
+bind("data-slot-preset", function(v){
+var p = v.split(":"); var cfg = state.selected[p[0]];
+var spans = { ampm:["am","pm"], pmnight:["pm","night"], all:["am","night"]};
+var span = spans[p[1]];
+if (!span) return;
+cfg.startSlot = span[0]; cfg.endSlot = span[1];
+syncSlotsFromSpan(cfg, false);
 update();
 });
 bind("data-start-slot", function(v){
@@ -1518,16 +1610,18 @@ return '<button type="button" data-early-room="'+id+":"+u+'" data-fkey="early-'+
 }).join("")
 + "</span></div>";
 }).join("")
-: '<p class="note">部屋が選択されていません。施設を選ぶと、ここに部屋ごとの早朝入りが表示されます（美術ギャラリー・施設前広場は対象外）。</p>';
+: selectedIds().length
+? '<p class="note">選択中の施設は美術ギャラリー・施設前広場のみのため、早朝入りは選択できません（早朝利用不可）。</p>'
+: '<p class="note">部屋が選択されていません。施設を選ぶと、ここに部屋ごとの早朝入りが表示されます（美術ギャラリー・施設前広場は早朝利用不可）。</p>';
 Array.prototype.forEach.call($("earlyList").querySelectorAll("[data-early-room]"), function(btn){
 btn.addEventListener("click", function(){
 var p = btn.getAttribute("data-early-room").split(":");
-state.selected[p[0]].early = +p[1];
+if (earlyEligible(p[0])) state.selected[p[0]].early = +p[1];
 update();
 });
 });
 $("earlyInfo").innerHTML = hasHall()
-? '<div class="info-box">ホール利用時は、美術ギャラリー以外の他室も8:00から加算なしで使用できます。</div>'
+? '<div class="info-box">ホール利用時は、美術ギャラリー・施設前広場以外の他室も8:00から加算なしで使用できます（美術ギャラリー・施設前広場は早朝利用不可）。</div>'
 : "";
 // 超過・延長：表には出さず職員用オプションの中だけ
 var overIds = orderedSelectedIds();
@@ -1568,6 +1662,7 @@ update();
 
 function update(){
 normalizeGallery3(); // 半室A・Cを選んだら附属展示室除くへ切り替える
+normalizeEarly(); // 美術ギャラリー・施設前広場は早朝利用不可（earlyを常に0に固定）
 var active = document.activeElement;
 var fkey = active && active.getAttribute? active.getAttribute("data-fkey"): null;
 renderCalendar();
@@ -1603,23 +1698,6 @@ state.viewM++; if (state.viewM>11){ state.viewM=0; state.viewY++;} update();
 });
 $("calToday").addEventListener("click", function(){
 state.viewY = today.getFullYear(); state.viewM = today.getMonth(); update();
-});
-Array.prototype.forEach.call(document.querySelectorAll("[data-quick]"), function(btn){
-btn.addEventListener("click", function(){
-var q = btn.getAttribute("data-quick");
-var span = { am:["am","am"], pm:["pm","pm"], night:["night","night"],
-ampm:["am","pm"], pmnight:["pm","night"], all:["am","night"]}[q];
-if (!span) return;
-selectedIds().forEach(function(id){
-var f = facilityOf(id);
-if (f.kind==="gallery") return;
-var cfg = state.selected[id];
-cfg.startSlot = clampSlot(span[0], f.kind==="plaza");
-cfg.endSlot = clampSlot(span[1], f.kind==="plaza");
-syncSlotsFromSpan(cfg, f.kind==="plaza");
-});
-update();
-});
 });
 
 /* ---------- 内訳コピー ---------- */
