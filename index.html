@@ -928,6 +928,76 @@ function hallLeadOk(useDate, fromDate){
 return useDate >= addMonths(fromDate, 1);
 }
 
+/* 予約受付期間（先着申込の開始。抽選の受付開始ではない）
+先着申込は、使用月の下記月数前の月の2日から可能として判定する
+（窓口は9時から、インターネット予約は0時から）。
+ただし開始月が1月の場合は、3日まで休館日のため4日9時30分から
+（窓口・インターネット予約とも）。
+例：大ホール1階席（12か月前）は、2027年12月使用分なら2026年12月2日から申込可能。
+美術ギャラリーはこの判定の対象外。 */
+var RECEPTION_LEAD_MONTHS = {
+dai_all: 14,
+dai_1f: 12, sho_all: 12, event: 12, mesena_stage: 12, mesena: 12,
+reh1: 6, hoiku: 6, sosaku_all: 6, sosaku1: 6, sosaku2: 6, plaza: 6, reh2: 6,
+dai_stage: 3, sho_stage: 3,
+multi1: 2, multi2: 2, tamokuteki: 2,
+kaigi1: 2, kaigi2: 2, kaigi3: 2, kaigi4: 2, kaigi5: 2,
+kaigi6: 2, kaigi7: 2, kaigi8: 2, kaigi9: 2,
+daikaigi: 2, tokubetsu: 2, washitsu1: 2, washitsu2: 2
+};
+function receptionStartDate(id, useDate){
+var lead = RECEPTION_LEAD_MONTHS[id];
+if (!lead) return null;
+var base = new Date(useDate.getFullYear(), useDate.getMonth() - lead, 1);
+// 通常は2日から。開始月が1月の場合は3日まで休館日のため4日から
+var day = base.getMonth() === 0? 4: 2;
+return new Date(base.getFullYear(), base.getMonth(), day);
+}
+function receptionStartText(start){
+var ymd = start.getFullYear()+"年"+(start.getMonth()+1)+"月"+start.getDate()+"日";
+if (start.getMonth() === 0) {
+return ymd+"からです。3日まで休館日のため、窓口・インターネット予約とも4日9時30分からです";
+}
+return ymd+"からです。窓口は9時から、インターネット予約は0時からです";
+}
+function receptionOpen(id, useDate, fromDate){
+var start = receptionStartDate(id, useDate);
+return !start || fromDate >= start;
+}
+/* 同時利用申込が可能な組み合わせ（利用のご案内P52）
+主要施設（大ホール全席・1階席／小ホール全席／イベントホール／メセナホール）と
+同時利用する部屋は、本来の受付期間前でも優先的に申込できるため警告を出さない。
+大ホール同時の小ホールは全席のみ（舞台のみは不可）。
+メセナホールと同時利用できるのは別館の施設のみ（リハーサル室1など本館諸室は不可）。 */
+var ANNEX_IDS = ["mesena_stage","mesena","reh2","tamokuteki",
+"kaigi1","kaigi2","kaigi3","kaigi4","kaigi5","kaigi6","kaigi7","kaigi8","kaigi9",
+"daikaigi","tokubetsu","washitsu1","washitsu2"];
+var HONKAN_SUB_IDS = ["reh1","sosaku_all","sosaku1","sosaku2","hoiku","plaza","multi1","multi2"];
+var SIMULTANEOUS_SUBS = {
+dai_all: ["sho_all","event"].concat(HONKAN_SUB_IDS, ANNEX_IDS),
+dai_1f: ["sho_all","event"].concat(HONKAN_SUB_IDS, ANNEX_IDS),
+sho_all: ["event"].concat(HONKAN_SUB_IDS, ANNEX_IDS),
+event: HONKAN_SUB_IDS.concat(ANNEX_IDS),
+mesena_stage: ANNEX_IDS.filter(function(x){ return x!=="mesena_stage" && x!=="mesena";}),
+mesena: ANNEX_IDS.filter(function(x){ return x!=="mesena_stage" && x!=="mesena";})
+};
+function simultaneousExempt(id, selectedIdList, useDate, fromDate){
+return selectedIdList.some(function(mainId){
+var subs = SIMULTANEOUS_SUBS[mainId];
+if (!subs || mainId === id || subs.indexOf(id) < 0) return false;
+// 同時利用の申込は主要施設の申込とあわせて行うため、
+// 主要施設自体がまだ受付期間前の場合は優先申込もできない
+return receptionOpen(mainId, useDate, fromDate);
+});
+}
+function receptionWarningIds(selectedIdList, useDate, fromDate){
+return selectedIdList.filter(function(id){
+return RECEPTION_LEAD_MONTHS[id]
+&& !receptionOpen(id, useDate, fromDate)
+&& !simultaneousExempt(id, selectedIdList, useDate, fromDate);
+});
+}
+
 /* ---------- パターン①・② ---------- */
 var patterns = [null, null];
 var activePattern = 0;
@@ -1188,6 +1258,14 @@ if (!invalid && leadProblem) invalid = leadProblem;
 if (invalid) { warnings.push(invalid); invalidIds[id] = true;}
 else total += subtotal;
 rooms.push({ id:id, name:displayName, meta:meta, lines:lines, subtotal:subtotal, invalid:invalid});
+});
+
+// 今日の時点でまだ先着申込が始まっていない施設は「予約受付期間前」と警告する
+// （同時利用で優先申込できる部屋は除く。料金の目安自体はそのまま計算する）
+receptionWarningIds(order, state.start, today).forEach(function(id){
+var start = receptionStartDate(id, state.start);
+warnings.push(facilityOf(id).data.name+"は予約受付期間前です（先着申込は使用月の"
++ RECEPTION_LEAD_MONTHS[id]+"か月前の"+receptionStartText(start)+"）。");
 });
 
 var earlyNoAm = earlyRooms().filter(function(id){
